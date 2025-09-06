@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Journey: Version 1.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@400;600&family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS for the entire page and theme */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(170deg, #e0f7fa, #d1c4e9, #fce4ec);
+            color: #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .scene {
+            display: none; /* All scenes are hidden by default */
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 500px;
+            animation: fadeIn 1s ease-in-out;
+            max-height: 90vh; /* Added for scroll on small screens */
+            overflow-y: auto; /* Added for scroll on small screens */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Penguin styling */
+        .penguin {
+            font-size: 5rem;
+            animation: bob 2s ease-in-out infinite;
+        }
+        
+        @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1, h2, h3 {
+            font-family: 'Caveat', cursive;
+            color: #5e35b1;
+            margin-top: 0;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Polaroid image styling */
+        .polaroid {
+            background: #fff;
+            padding: 15px 15px 30px 15px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: rotate(-2deg);
+            margin: 20px auto;
+            width: 250px;
+        }
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            border: 1px solid #eee;
+        }
+        .polaroid .caption {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            color: #555;
+        }
+
+        /* Button styling */
+        .action-button {
+            background-color: #ff80ab;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 128, 171, 0.4);
+            margin-top: 20px;
+        }
+        .action-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 128, 171, 0.6);
+        }
+        
+        /* New button styles for the final choice */
+        .final-choice-container {
+            margin-top: 30px;
+            position: relative;
+        }
+        .final-choice-container .action-button {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.9rem;
+        }
+        .yes-button {
+            background-color: #4CAF50; /* Green for commit */
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+        .yes-button:hover {
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        /* Terminal styling */
+        .terminal {
+            background: #212121;
+            color: #00ff00;
+            font-family: 'Source Code Pro', monospace;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .terminal-prompt {
+            display: flex;
+            align-items: center;
+        }
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Source Code Pro', monospace;
+            font-size: 1rem;
+            flex-grow: 1;
+            outline: none;
+        }
+        .terminal #errorMessage {
+            color: #ff5252;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Final code block styling */
+        .code-block {
+            background: #2e2e2e;
+            color: #e6e6e6;
+            font-family: 'Source Code Pro', monospace;
+            text-align: left;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap; /* Allows the code to wrap nicely */
+            overflow-wrap: break-word; /* Prevents overflow from long lines */
+            margin-top: 20px;
+        }
+        .code-block .keyword { color: #f92672; }
+        .code-block .type { color: #66d9ef; }
+        .code-block .string { color: #a6e22e; }
+        .code-block .comment { color: #75715e; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Scene 1: The Introduction -->
+    <div class="scene" id="scene1" style="display: flex;">
+        <div>
+            <div class="penguin">🐧</div>
+            <h1>A little penguin is lost...</h1>
+            <p>It's looking for a place that's warm and full of happy memories. Can you help guide it home?</p>
+            <button class="action-button" onclick="showScene('scene2')">Help the Penguin</button>
+        </div>
+    </div>
+
+    <!-- Scene 2: First Memory -->
+    <div class="scene" id="scene2">
+        <h2>The journey began here...</h2>
+        <div class="polaroid">
+            <!-- IMPORTANT: REPLACE THIS with a real photo URL -->
+            <img src="nav p.jpg" alt="Our First Memory">
+            <div class="caption">// Memory allocation: 100% happiness.</div>
+        </div>
+        <button class="action-button" onclick="showScene('scene3')">Continue the Journey →</button>
+    </div>
+
+    <!-- Scene 3: Second Memory -->
+    <div class="scene" id="scene3">
+        <h2>The path grew warmer here...</h2>
+        <div class="polaroid" style="transform: rotate(3deg);">
+             <!-- IMPORTANT: REPLACE THIS with a real photo URL -->
+            <img src="us home.jpg" alt="A Happy Memory">
+            <div class="caption">// Deployed new feature: endless inside jokes.</div>
+        </div>
+        <button class="action-button" onclick="showScene('scene4')">Keep Going →</button>
+    </div>
+    
+    <!-- Scene 4: The Final Step Before Home -->
+    <div class="scene" id="scene4">
+        <h2>Almost there, just one more memory...</h2>
+        <div class="polaroid" style="transform: rotate(-4deg);">
+             <!-- IMPORTANT: REPLACE THIS with a real photo URL -->
+            <img src="us palli.jpg" alt="A Special Memory">
+            <div class="caption">// Bug fix: turned a bad day into a perfect one.</div>
+        </div>
+        <button class="action-button" onclick="showScene('scene5')">Find the Igloo →</button>
+    </div>
+
+    <!-- Scene 5: The Terminal Puzzle -->
+    <div class="scene" id="scene5">
+        <div class="penguin">🐧🏠</div>
+        <h2>The penguin has found its home!</h2>
+        <p>But the igloo is protected by a secret key. To unlock the message inside, you need to enter the key into the terminal.</p>
+        <p style="font-size: 0.9rem; color: #666;">Hint: It's the date we first met, in DD-MM-YYYY format.</p>
+        <div class="terminal">
+            <div class="terminal-prompt">
+                <span>user@our-universe:~$</span>
+                <input type="text" id="terminalInput" class="terminal-input" placeholder="Enter key..." onkeydown="checkKey(event)">
+            </div>
+            <div id="errorMessage">Access Denied: Invalid Key</div>
+        </div>
+    </div>
+    
+    <!-- Scene 6: The Final Reveal -->
+    <div class="scene" id="scene6">
+        <div class="penguin">❤️</div>
+        <h1>Home at last.</h1>
+        <p>This has been the best year of my life, a year of debugging my heart and finding the perfect partner. I still remember that one Navratri photo that gave me all the hope I needed, the one that made me realize I was falling for you. It captured everything that makes you so gorgeous and special.</p>
+        <p>It’s in the way your broad, expressive eyes light up—especially since you started wearing spectacles, a look you pull off better than anyone. It’s your charming personality that can fill any room with warmth, and a smile that truly feels like heaven to me. You have brought so much light and logic into my world, turning every complex problem into a simple joy. Being with you, seeing your silky hair, and hearing your laugh feels like coming home. You’re the beautiful, brilliant constant in my universe, and I'm ready to move from beta to full release.</p>
+        <div class="code-block">
+<pre><span class="comment">// After 365 days of testing...</span>
+
+<span class="keyword">const</span> <span class="type">Person</span> you = <span class="string">"The One"</span>;
+<span class="keyword">bool</span> myFeelingsForYou = <span class="keyword">true</span>;
+
+<span class="keyword">if</span> (myFeelingsForYou == <span class="keyword">true</span>) {
+    <span class="comment">// I want to commit this to our master branch.</span>
+    <span class="comment">// Will you be my girlfriend?</span>
+
+    <span class="type">String</span> your_answer = <span class="string">"Yes"</span>; 
+    <span class="comment">// Only value that compiles ;)</span>
+}
+</pre>
+        </div>
+        <div class="final-choice-container">
+             <button class="action-button yes-button" onclick="showScene('scene7')">ourFuture.commit("Yes");</button>
+        </div>
+    </div>
+
+    <!-- Scene 7: The Confirmation! -->
+    <div class="scene" id="scene7">
+        <div class="penguin" style="font-size: 7rem;">🎉❤️🐧</div>
+        <h1>Commit Successful!</h1>
+        <p>Our journey has been merged to master. Welcome to Version 1.0.</p>
+        <p style="font-family: 'Caveat', cursive; font-size: 2rem; color: #ff80ab;">I love you.</p>
+    </div>
+
+
+    <script>
+        // JavaScript for interactivity and snow effect
+
+        // --- SCENE MANAGEMENT ---
+        function showScene(sceneId) {
+            // Hide all scenes
+            document.querySelectorAll('.scene').forEach(scene => {
+                scene.style.display = 'none';
+            });
+            // Show the target scene
+            const targetScene = document.getElementById(sceneId);
+            if (targetScene) {
+                targetScene.style.display = 'flex'; // Use flex for vertical centering
+                targetScene.style.flexDirection = 'column';
+                targetScene.style.justifyContent = 'center';
+            }
+        }
+
+        // --- TERMINAL PUZZLE LOGIC ---
+        function checkKey(event) {
+            if (event.key === 'Enter') {
+                const inputElement = document.getElementById('terminalInput');
+                const errorMessage = document.getElementById('errorMessage');
+                
+                // *** IMPORTANT: SET YOUR SECRET KEY HERE ***
+                // This is the answer to the puzzle.
+                const secretKey = "08-09-2024"; 
+
+                if (inputElement.value.trim() === secretKey) {
+                    showScene('scene6');
+                } else {
+                    errorMessage.style.display = 'block';
+                    inputElement.value = ''; // Clear the wrong input
+                }
+            }
+        }
+
+        // --- FALLING SNOW EFFECT ---
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+
+        window.onresize = function() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        };
+
+        const flakes = [];
+        const flakeCount = 100;
+
+        function init() {
+            for (let i = 0; i < flakeCount; i++) {
+                flakes.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 3 + 1, // radius
+                    d: Math.random() + 0.5, // density
+                });
+            }
+            animate();
+        }
+
+        function drawFlakes() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.beginPath();
+            for (let i = 0; i < flakeCount; i++) {
+                const f = flakes[i];
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            }
+            ctx.fill();
+            update();
+        }
+
+        let angle = 0;
+        function update() {
+            angle += 0.01;
+            for (let i = 0; i < flakeCount; i++) {
+                let f = flakes[i];
+                // Update X and Y coordinates of each snowflake
+                f.y += Math.pow(f.d, 2) + 1;
+                f.x += Math.sin(angle) * 2;
+
+                // If the snowflake reaches the bottom, send it back to the top
+                if (f.y > h) {
+                    flakes[i] = { x: Math.random() * w, y: 0, r: f.r, d: f.d };
+                }
+            }
+        }
+
+        function animate() {
+            drawFlakes();
+            requestAnimationFrame(animate);
+        }
+
+        // Start the magic
+        init();
+
+    </script>
+</body>
+</html>
+
+
